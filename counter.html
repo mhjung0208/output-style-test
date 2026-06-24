@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>카운터 앱</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100 flex items-center justify-center">
+
+  <div class="bg-white rounded-2xl shadow-lg p-10 text-center">
+    <h1 class="text-lg font-medium text-gray-500 mb-4">Counter</h1>
+
+    <!-- 카운트 표시 -->
+    <div id="count" class="text-7xl font-bold text-gray-800 mb-8 tabular-nums">0</div>
+
+    <!-- 버튼 그룹 -->
+    <div class="flex gap-3 mb-4">
+      <button onclick="update(-1)"
+        class="flex-1 px-6 py-3 bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-semibold rounded-xl transition">
+        − 1
+      </button>
+      <button onclick="reset()"
+        class="flex-1 px-6 py-3 bg-blue-300 hover:bg-blue-400 active:bg-blue-500 text-white font-semibold rounded-xl transition">
+        Reset
+      </button>
+      <button onclick="update(1)"
+        class="flex-1 px-6 py-3 bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-semibold rounded-xl transition">
+        + 1
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let count = 0;
+    const el = document.getElementById('count');
+
+    function update(delta) {
+      count += delta;
+      el.textContent = count;
+    }
+
+    function reset() {
+      count = 0;
+      el.textContent = count;
+    }
+  </script>
+
+</body>
+</html>

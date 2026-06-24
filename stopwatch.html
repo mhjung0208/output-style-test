@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>스톱워치</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-900 flex items-center justify-center">
+
+  <!-- 카드 컨테이너: 중앙 정렬 + 그림자 효과 -->
+  <div class="bg-gray-800 rounded-2xl shadow-2xl p-10 flex flex-col items-center gap-8 min-w-[320px]">
+
+    <h1 class="text-gray-400 text-lg font-medium tracking-widest uppercase">Stopwatch</h1>
+
+    <!-- 시간 표시: 고정폭 폰트로 숫자 흔들림 방지 -->
+    <div id="display" class="font-mono font-bold text-white tracking-wider tabular-nums">
+      <span class="text-7xl">00:00:00</span><span class="text-4xl text-gray-400">.000</span>
+    </div>
+
+    <!-- 버튼 그룹 -->
+    <div class="flex gap-4">
+      <!-- 시작/일시정지 토글 버튼 -->
+      <button
+        id="startStopBtn"
+        onclick="toggleTimer()"
+        class="px-8 py-3 rounded-xl text-white font-semibold text-lg transition-colors duration-200 bg-emerald-600 hover:bg-emerald-500"
+      >
+        시작
+      </button>
+
+      <!-- 리셋 버튼 -->
+      <button
+        onclick="resetTimer()"
+        class="px-8 py-3 rounded-xl text-white font-semibold text-lg transition-colors duration-200 bg-gray-600 hover:bg-gray-500"
+      >
+        리셋
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 타이머 상태 관리 변수
+    let timerInterval = null; // setInterval 참조
+    let elapsedMs = 0;        // 누적 경과 시간(ms)
+    let startTimestamp = 0;   // 현재 구간 시작 시점
+
+    const display = document.getElementById('display');
+    const btn = document.getElementById('startStopBtn');
+
+    // 밀리초 → { main: "HH:MM:SS", ms: ".000" } 변환
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      const millis = String(ms % 1000).padStart(3, '0');
+      return { main: `${h}:${m}:${s}`, ms: `.${millis}` };
+    }
+
+    // 시작/일시정지 토글
+    function toggleTimer() {
+      if (timerInterval) {
+        // 일시정지: 현재까지 경과 시간 누적 후 인터벌 해제
+        elapsedMs += Date.now() - startTimestamp;
+        clearInterval(timerInterval);
+        timerInterval = null;
+
+        btn.textContent = '시작';
+        btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+        btn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
+      } else {
+        // 시작: 현재 시점 기록 후 10ms 간격으로 화면 갱신
+        startTimestamp = Date.now();
+        timerInterval = setInterval(() => {
+          const t = formatTime(elapsedMs + (Date.now() - startTimestamp));
+          // 시:분:초는 크게, 밀리초는 작게 표시
+          display.innerHTML = `<span class="text-7xl">${t.main}</span><span class="text-4xl text-gray-400">${t.ms}</span>`;
+        }, 10);
+
+        btn.textContent = '일시정지';
+        btn.classList.replace('bg-emerald-600', 'bg-amber-600');
+        btn.classList.replace('hover:bg-emerald-500', 'hover:bg-amber-500');
+      }
+    }
+
+    // 리셋: 모든 상태 초기화
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      elapsedMs = 0;
+      startTimestamp = 0;
+
+      display.innerHTML = '<span class="text-7xl">00:00:00</span><span class="text-4xl text-gray-400">.000</span>';
+      btn.textContent = '시작';
+      btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+      btn.classList.replace('hover:bg-amber-500', 'hover:bg-emerald-500');
+    }
+  </script>
+</body>
+</html>

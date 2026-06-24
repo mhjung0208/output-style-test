@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>할 일 목록</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-start justify-center pt-20">
+
+  <!-- 카드 컨테이너 -->
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">할 일 목록</h1>
+
+    <!-- 입력 영역 -->
+    <form id="todoForm" class="flex gap-2 mb-6">
+      <input
+        id="todoInput"
+        type="text"
+        placeholder="할 일을 입력하세요"
+        class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
+      />
+      <button
+        type="submit"
+        class="px-5 py-2 bg-indigo-500 text-white font-semibold rounded-lg hover:bg-indigo-600 active:scale-95 transition"
+      >추가</button>
+    </form>
+
+    <!-- 할 일 목록 -->
+    <ul id="todoList" class="space-y-2"></ul>
+
+    <!-- 빈 상태 안내 -->
+    <p id="emptyMsg" class="text-center text-gray-400 py-8">아직 할 일이 없습니다.</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('todoForm');
+    const input = document.getElementById('todoInput');
+    const list = document.getElementById('todoList');
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    // 빈 상태 메시지 토글
+    function updateEmpty() {
+      emptyMsg.classList.toggle('hidden', list.children.length > 0);
+    }
+
+    // 할 일 항목 생성
+    function createTodo(text) {
+      const li = document.createElement('li');
+      li.className = 'flex items-center gap-3 bg-gray-50 rounded-lg px-4 py-3 group hover:bg-gray-100 transition';
+
+      // 체크박스 — 체크 시 텍스트에 취소선 적용
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'w-5 h-5 accent-indigo-500 cursor-pointer shrink-0';
+      checkbox.addEventListener('change', () => {
+        span.classList.toggle('line-through', checkbox.checked);
+        span.classList.toggle('text-gray-400', checkbox.checked);
+      });
+
+      const span = document.createElement('span');
+      span.className = 'flex-1 text-gray-700 break-all transition';
+      span.textContent = text;
+
+      // 삭제 버튼
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '삭제';
+      delBtn.className =
+        'ml-auto text-sm text-red-400 hover:text-red-600 opacity-0 group-hover:opacity-100 transition cursor-pointer';
+      delBtn.addEventListener('click', () => {
+        li.remove();
+        updateEmpty();
+      });
+
+      li.append(checkbox, span, delBtn);
+      return li;
+    }
+
+    // 폼 제출 핸들러
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      list.appendChild(createTodo(text));
+      input.value = '';
+      input.focus();
+      updateEmpty();
+    });
+  </script>
+</body>
+</html>
